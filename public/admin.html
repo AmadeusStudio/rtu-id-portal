@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — RTU Pasig ID Status Control</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body.admin-body { display: block; background: #f4f6fb; padding: 24px; }
+    .admin-wrap { max-width: 1220px; margin: 0 auto; }
+    .admin-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .admin-top h1 { font-size: 24px; color: #1c2a52; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filters input, .filters select { width: auto; min-width: 180px; margin: 0; padding: 10px 12px; border: 2px solid #1c2a52; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; }
+    .table-box { overflow-x: auto; background: #fff; border: 2px solid #000; border-radius: 8px; }
+    table.adm { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.adm th, table.adm td { padding: 10px 12px; border-bottom: 1px solid #ddd; text-align: left; vertical-align: middle; }
+    table.adm th { background: #1c2a52; color: #fff; }
+    table.adm select { width: auto; margin: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid #333; font: inherit; }
+    .btn-sm { width: auto !important; margin: 0 !important; padding: 7px 14px !important; font-size: 13px !important; border-radius: 6px !important; }
+    .btn-outline { background: #fff !important; color: #1c2a52 !important; border: 1.5px solid #1c2a52 !important; }
+    .photo-thumb { width: 48px; height: 48px; object-fit: cover; border: 1px solid #ccc; cursor: zoom-in; border-radius: 4px; }
+    .sig-thumb { width: 110px; height: 46px; object-fit: contain; border: 1px solid #ccc; background: #fff; cursor: zoom-in; border-radius: 4px; }
+    .sched-card { background: #fff; border: 2px solid #000; border-radius: 8px; padding: 16px; margin-top: 24px; }
+    .sched-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .sched-row input { width: auto; flex: 1 1 200px; margin: 0; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; justify-content: center; align-items: center; z-index: 999; padding: 16px; }
+    .modal-card { background: #fff; border: 2px solid #000; border-radius: 10px; max-width: 520px; width: 100%; padding: 20px; }
+    .modal-card img { max-width: 100%; max-height: 70vh; display: block; margin: 0 auto 14px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body class="admin-body">
+  <div class="admin-wrap">
+    <div id="adminLoginBox" class="form-box active" style="margin: 40px auto;">
+      <h2>Admin Sign In</h2>
+      <input type="text" id="admUser" placeholder="Admin Username" autocomplete="username" />
+      <input type="password" id="admPass" placeholder="Admin Password" autocomplete="current-password" />
+      <button type="button" id="admLoginBtn">Sign In</button>
+      <p class="msg" id="admLoginMsg" role="status"></p>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+      <div class="admin-top">
+        <div>
+          <h1>ID Application &amp; Status Control</h1>
+          <p style="text-align:left;margin:0;">Changes saved here update MySQL and the student ID Status Viewer immediately.</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <a href="index.html" style="padding:8px 16px;border:2px solid #0a2fb8;color:#0a2fb8;border-radius:999px;text-decoration:none;font-size:13px;font-weight:600;background:#fff;">Student Portal</a>
+          <button type="button" id="admLogoutBtn" class="btn-sm">Log Out</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input type="search" id="fSearch" placeholder="Search name or student no." />
+        <select id="fCollege">
+          <option value="">All Programs</option>
+          <option value="ICS">ICS</option>
+          <option value="CBEA">CBEA</option>
+          <option value="CENG">CENG</option>
+          <option value="CED">CED</option>
+          <option value="IA">IA</option>
+          <option value="CAS">CAS</option>
+        </select>
+        <select id="fStatus">
+          <option value="">All Statuses</option>
+          <option value="QUEUING">QUEUING</option>
+          <option value="PROCESSING">PROCESSING</option>
+          <option value="READY TO CLAIM">READY TO CLAIM</option>
+        </select>
+        <button type="button" id="fRefresh" class="btn-sm">Refresh</button>
+      </div>
+
+      <p class="msg" id="admNotice" role="status" style="text-align:left;margin-bottom:12px;"></p>
+
+      <div class="table-box">
+        <table class="adm">
+          <thead>
+            <tr>
+              <th>Student No.</th>
+              <th>Name</th>
+              <th>Program / Block</th>
+              <th>Transferee</th>
+              <th>ID Photo</th>
+              <th>Signature</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admRows"></tbody>
+        </table>
+      </div>
+
+      <div class="sched-card">
+        <h3 style="margin-bottom:10px;">Student Portal Schedule Items</h3>
+        <div class="sched-row">
+          <input type="text" id="schSubject" placeholder="e.g. ID Claiming - ICS" />
+          <input type="text" id="schTime" placeholder="e.g. Dec 15, 9:00 AM - 3:00 PM" />
+          <button type="button" id="schAddBtn" class="btn-sm">Add Item</button>
+        </div>
+        <ul id="admSchedList" style="list-style:none;"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for viewing full ID photo/signature or guardian details -->
+  <div id="detailModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="modalTitle" style="margin-bottom:12px;">Details</h3>
+      <div id="modalBody"></div>
+      <button type="button" id="modalCloseBtn" class="btn-sm" style="margin-top:12px !important;">Close</button>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

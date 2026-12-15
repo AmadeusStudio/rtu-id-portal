@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus ID Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/x-icon" href="Images/Logo2.png">
+  </head>
+
+<body>
+  <section class="box-header" id="header-box">
+    <div class="box-container">
+      <p id="top-text">Campus ID Tracker</p>
+      <img src="Images/Logo2.png" alt="RTU Logo" class="logo">
+      <p id="Yellow-text">ACADEMIC SERVICES</p>
+      <h1>Student Portal</h1>
+      <p id="bottom-text">Access your ID, campus information and updates.</p>
+    </div>
+  </section>
+  
+  <div class="container" id="login-wrap">
+    <div class="form-box active" id="login-form">
+      <form action="" id="loginForm">
+        <span class="badge">STUDENT ACCESS!</span>
+        <h2>Log In</h2>
+        <label for="studentNumber" class="label">Student Number</label>
+        <input type="text" id="studentNumber" name="student number" placeholder="20XX-XXXXX" autocomplete="username" required>
+        <label for="password" class="label">Password</label>
+        <input type="password" id="password" name="password" placeholder="Password" autocomplete="current-password" required>
+        <button type="button" id="loginBtn" name="login">Login</button>
+        <p class="msg" id="loginMsg" role="status"></p>
+        <p>Forgot Password? <a href="#" id="forgot">Reset</a></p>
+        <p>No account yet? <a href="#" id="toRegister">Create account</a></p>
+      </form>
+    </div>
+    <div class="form-box" id="register-form">
+      <form action="" id="registerForm">
+        <h2>Create Account</h2>
+        <label for="rName">Full name</label>
+        <input type="text" id="rName" placeholder="(Last name, First name M.)" autocomplete="name">
+        <label for="rSn">Student Number</label>
+        <input type="text" id="rSn" inputmode="numeric" placeholder="(20XX-XXXXX)" autocomplete="off">
+        <label for="rPw">Password</label>
+        <input type="password" id="rPw" placeholder="(at least 6 characters)" autocomplete="new-password">
+        <button type="button" id="registerBtn">Create account</button>
+        <p class="msg" id="regMsg" role="status"></p>
+        <p>Already have an account? <a href="#" id="toLogin">Log in</a></p>
+      </form>
+    </div>
+    <div class="login-footer">
+      <span>Rizal Technological University</span>
+      <span>Student Portal</span>
+    </div>
+  </div>
+
+  <div id="portal" class="hidden"> 
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="Images/Logo2.png" alt="RTU Logo" class="brand-logo">
+        <span>Campus ID Tracker</span>
+      </div>
+      <nav aria-label="Portal menu">
+        <p class="menu-label">Portal Menu</p>
+        <button data-view="home" class="active">HOME</button>
+        <button data-view="apply">APPLICATION FORM</button>
+        <button data-view="status">STATUS VIEWER</button>
+        <button data-view="password" class="small">CHANGE PASSWORD</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="footer-label">ACADEMIC SERVICES</span>
+        <span class="footer-title">Student Portal</span>
+      </div>
+      <div class="modal hidden" id="logoutModal">
+        <div class="modal-box">
+          <h3>Log out</h3>
+          <p>Are you sure you want to log out?</p>
+          <div class="modal-actions">
+            <button class="btn ghost" type="button" id="logoutCancel">Cancel</button>
+            <button class="btn" type="button" id="logoutConfirm">Log out</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <span class="page-title" id="pageTitle">Home</span>
+      <button id="logout">Log Out</button>
+    </header>
+
+    <main>
+      <section class="view" id="v-home">
+        <div class="home">
+          <div class="profile"> 
+            <span class="badge">STUDENT ACCESS!</span>
+            <h2 id="pName"></h2>
+            <p class="welcome" id="welcomeMsg"></p>
+            <p id="pSn"></p>
+            <p id="pSchool"></p>
+            <div class="profile-photo" id="pPhotoFrame">No picture</div>
+          </div>
+          <aside class="schedule">
+            <h3>Schedule</h3>
+            <ul id="schedList"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view hidden" id="v-apply">
+        <h2>ID Application Form</h2>
+        <div id="applyDone" class="card wide hidden"></div>
+
+        <form id="appForm" action="" novalidate>
+          <!-- BOX 1: STUDENT INFORMATION -->
+          <div class="card wide">
+            <h3 class="title-student">Student information</h3>
+            <div class="grid name3">
+              <label>Surname<input id="aSurname" autocomplete="family-name"></label>
+              <label>First name<input id="aFirst" autocomplete="given-name"></label>
+              <label>Middle initial<input id="aMi" maxlength="2" placeholder="M.I."></label>
+            </div>
+            <div class="grid">
+              <label>Student number<input id="aSn" readonly></label>
+              <label>Transferee or not
+                <select id="aTransferee">
+                  <option value="">Select one</option>
+                  <option value="Transferee">Transferee</option>
+                  <option value="Not a transferee">Not a transferee</option>
+                </select>
+              </label>
+              <label>Program<select id="aCollege"></select></label>
+              <label>Block / section<select id="aBlockSel"></select></label>
+            </div>
+            <div class="photo">
+              <div class="preview" id="photoPreview">No ID picture</div>
+              <div>
+                <label class="filebtn">Upload ID picture<input type="file" id="aPhoto" accept="image/png,image/jpeg"></label>
+                <p class="hint important"><strong>Note:</strong> The ID picture must have a white or green background, must not be blurred, and must not have any effects or filters. JPG or PNG, up to 5 MB. It will be cropped to a square.</p>
+              </div>
+            </div>
+            <div class="photo">
+              <div class="preview sig" id="sigPreview">No signature</div>
+              <div>
+                <label class="filebtn">Upload e-signature<input type="file" id="aSig" accept="image/png,image/jpeg"></label>
+                <p class="hint">Sign with a black or blue pen on plain white paper, take a clear photo or scan it, then upload it here. JPG or PNG, up to 2 MB.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOX 2: IN CASE OF EMERGENCY -->
+          <div class="card wide box-emergency">
+            <h3 class="title-emergency">In case of emergency</h3>
+            <div class="grid name3">
+              <label>Guardian's surname<input id="gSurname" autocomplete="off"></label>
+              <label>Guardian's first name<input id="gFirst" autocomplete="off"></label>
+              <label>Middle initial<input id="gMi" maxlength="2" placeholder="M.I." autocomplete="off"></label>
+            </div>
+            <div class="grid">
+              <label>Relationship<input id="gRelation" placeholder="e.g. Mother"></label>
+              <label>Contact number of guardian<input id="gContact" inputmode="tel" placeholder="09XXXXXXXXX"></label>
+              <label class="full">Address of guardian<input id="gAddress" placeholder="House no., street, barangay, city"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="aConfirm"> I confirm that all my details, my ID picture and my signature are correct. I understand I can't edit this application after submitting.</label>
+            <button class="btn" type="button" id="aSubmit">Submit application</button>
+            <p class="note" id="aMsg" role="status"></p>
+          </div>
+        </form>
+      </section>
+
+      <section class="view hidden" id="v-status">
+        <h2>ID Status Viewer</h2>
+        <div class="crumbs" id="crumbs"></div>
+        <div id="statusBody"></div>
+      </section>
+
+      <section class="view hidden" id="v-password">
+        <h2>Change your own password</h2>
+        <form class="card" id="pwForm" action="">
+          <div class="card-head">
+            <span class="lock-icon"></span>
+            <div>
+              <span class="head-title">Change Password</span>
+              <span class="head-sub">Manage and update your login credentials</span>
+            </div>
+          </div>
+          <label>Current password
+            <span class="pw-field">
+              <input type="password" id="oldPw" placeholder=" " autocomplete="current-password">
+              <button type="button" class="eye" aria-label="Show password"></button>
+            </span>
+          </label>
+          <label>New password (at least 6 characters)
+            <span class="pw-field">
+              <input type="password" id="newPw" placeholder=" " autocomplete="new-password">
+              <button type="button" class="eye" aria-label="Show password"></button>
+            </span>
+            <ul class="pw-rules" id="pwRules">
+              <li data-rule="len">At least 6 characters</li>
+              <li data-rule="num">Contains a number</li>
+              <li data-rule="sym">Contains a symbol (! @ # $)</li>
+            </ul>
+          </label>
+          <label>Confirm new password
+            <span class="pw-field">
+              <input type="password" id="newPw2" placeholder=" " autocomplete="new-password">
+              <button type="button" class="eye" aria-label="Show password"></button>
+            </span>
+          </label>
+          <button class="btn" type="button" id="pwBtn">Save password</button>
+          <p class="note" id="pwMsg" role="status"></p>
+        </form>
+      </section>
+
+      <div class="portal-footer">
+        <span>Rizal Technological University</span>
+        <span>Pasig Branch</span>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
