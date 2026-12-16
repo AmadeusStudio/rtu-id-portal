@@ -18,7 +18,7 @@
       <p id="bottom-text">Access your ID, campus information and updates.</p>
     </div>
   </section>
-  
+
   <div class="container" id="login-wrap">
     <div class="form-box active" id="login-form">
       <form action="" id="loginForm">
@@ -34,6 +34,7 @@
         <p>No account yet? <a href="#" id="toRegister">Create account</a></p>
       </form>
     </div>
+
     <div class="form-box" id="register-form">
       <form action="" id="registerForm">
         <h2>Create Account</h2>
@@ -48,13 +49,14 @@
         <p>Already have an account? <a href="#" id="toLogin">Log in</a></p>
       </form>
     </div>
+
     <div class="login-footer">
       <span>Rizal Technological University</span>
       <span>Student Portal</span>
     </div>
   </div>
 
-  <div id="portal" class="hidden"> 
+  <div id="portal" class="hidden">
     <aside class="sidebar">
       <div class="brand">
         <img src="Images/Logo2.png" alt="RTU Logo" class="brand-logo">
@@ -81,6 +83,16 @@
           </div>
         </div>
       </div>
+      <div class="modal hidden" id="resetModal">
+        <div class="modal-box">
+          <h3>Reset application</h3>
+          <p>Reset your submitted application? It will be deleted and you can fill out the form again.</p>
+          <div class="modal-actions">
+            <button class="btn ghost" type="button" id="resetCancel">Cancel</button>
+            <button class="btn" type="button" id="resetConfirm">Reset</button>
+          </div>
+        </div>
+      </div>
     </aside>
 
     <header class="topbar">
@@ -91,12 +103,14 @@
     <main>
       <section class="view" id="v-home">
         <div class="home">
-          <div class="profile"> 
+          <div class="profile">
             <span class="badge">STUDENT ACCESS!</span>
-            <h2 id="pName"></h2>
-            <p class="welcome" id="welcomeMsg"></p>
-            <p id="pSn"></p>
-            <p id="pSchool"></p>
+            <div class="profile-info">
+              <h2 id="pName"></h2>
+              <p class="welcome" id="welcomeMsg"></p>
+              <p id="pSn"></p>
+              <p id="pSchool"></p>
+            </div>
             <div class="profile-photo" id="pPhotoFrame">No picture</div>
           </div>
           <aside class="schedule">

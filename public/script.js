@@ -24,6 +24,7 @@ let me = null;
 let token = sessionStorage.getItem('rtuStudentToken') || '';
 let cachedMyApp = null;
 let statusPollTimer = null;
+let pendingResetBtn = null;
 const state = { college: null, block: null };
 
 function say(id, text, isError) {
@@ -135,6 +136,8 @@ async function enter(acc) {
 
 function forceSignOut(message) {
   if (statusPollTimer) { clearInterval(statusPollTimer); statusPollTimer = null; }
+  pendingResetBtn = null;
+  if ($('resetModal')) $('resetModal').classList.add('hidden');
   $('logoutModal').classList.add('hidden');
   me = null; token = ''; cachedMyApp = null; sigData = ''; photoData = '';
   sessionStorage.removeItem('rtuStudentToken');
@@ -153,6 +156,34 @@ $('logoutConfirm').addEventListener('click', async () => {
   try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch (_) {}
   forceSignOut('');
 });
+
+if ($('resetCancel')) {
+  $('resetCancel').addEventListener('click', () => {
+    $('resetModal').classList.add('hidden');
+    pendingResetBtn = null;
+  });
+}
+
+if ($('resetConfirm')) {
+  $('resetConfirm').addEventListener('click', async () => {
+    $('resetModal').classList.add('hidden');
+    if (!pendingResetBtn) return;
+    const btn = pendingResetBtn;
+    pendingResetBtn = null;
+    btn.disabled = true;
+    btn.textContent = 'Resetting...';
+    try {
+      await apiFetch('/api/applications/mine', { method: 'DELETE' });
+      cachedMyApp = null; sigData = ''; photoData = '';
+      $('appForm').reset(); delete $('aSurname').dataset.set; fillAppBlocks(); setSigPreview(''); setPhotoPreview(''); say('aMsg', '');
+      renderApply();
+    } catch (err) {
+      alert(err.message);
+      btn.disabled = false;
+      btn.textContent = 'Reset application';
+    }
+  });
+}
 
 document.querySelectorAll('.sidebar nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
 
@@ -367,7 +398,7 @@ function showSummary(app) {
   const box = $('applyDone'); box.innerHTML = '';
   $('appForm').classList.add('hidden'); box.classList.remove('hidden');
   const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
-  box.appendChild(el('h3', 'Application submitted'));
+  box.appendChild(el('h3', 'Application submitted!'));
   const wrap = el('div', undefined, 'summary');
   const img = el('img'); img.src = app.photo; img.alt = 'Your ID picture'; wrap.appendChild(img);
   const sg = el('img', undefined, 'sig'); sg.src = app.signature; sg.alt = 'Your signature';
@@ -382,20 +413,26 @@ function showSummary(app) {
   const see = el('button', 'See my place in the list', 'btn'); see.type = 'button';
   see.onclick = () => { state.college = app.college; state.block = app.block; show('status', true); };
   const reset = el('button', 'Reset application', 'btn ghost'); reset.type = 'button';
-  reset.onclick = async () => {
+  reset.onclick = () => {
+    if ($('resetModal')) {
+      pendingResetBtn = reset;
+      $('resetModal').classList.remove('hidden');
+      return;
+    }
     if (!confirm('Reset your submitted application? It will be deleted and you can fill out the form again.')) return;
     reset.disabled = true;
     reset.textContent = 'Resetting...';
-    try {
-      await apiFetch('/api/applications/mine', { method: 'DELETE' });
-      cachedMyApp = null; sigData = ''; photoData = '';
-      $('appForm').reset(); delete $('aSurname').dataset.set; fillAppBlocks(); setSigPreview(''); setPhotoPreview(''); say('aMsg', '');
-      renderApply();
-    } catch (err) {
-      alert(err.message);
-      reset.disabled = false;
-      reset.textContent = 'Reset application';
-    }
+    apiFetch('/api/applications/mine', { method: 'DELETE' })
+      .then(() => {
+        cachedMyApp = null; sigData = ''; photoData = '';
+        $('appForm').reset(); delete $('aSurname').dataset.set; fillAppBlocks(); setSigPreview(''); setPhotoPreview(''); say('aMsg', '');
+        renderApply();
+      })
+      .catch(err => {
+        alert(err.message);
+        reset.disabled = false;
+        reset.textContent = 'Reset application';
+      });
   };
   actions.append(see, reset);
   box.appendChild(actions);

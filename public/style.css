@@ -390,6 +390,10 @@ body.in-portal { display: block; background: #ffffff; }
   padding: 40px 240px 40px 40px;
 }
 
+#portal .profile-info {
+  flex: 1;
+}
+
 #portal .profile .profile-photo {
   position: absolute;
   top: 50%;
@@ -562,6 +566,18 @@ body.in-portal { display: block; background: #ffffff; }
 #portal .summary dt { font-weight: 600; }
 #portal .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 
+#portal #applyDone h3 {
+  background: #00ff51;
+}
+
+#portal #applyDone .note {
+  display: none;
+}
+
+#portal #applyDone .actions .btn:last-child {
+  margin-left: auto;
+}
+
 #portal .crumbs {
   display: flex;
   gap: 8px;
@@ -687,7 +703,7 @@ body.in-portal { display: block; background: #ffffff; }
   width: 90px;
   height: 90px;
   background: #ffffff;
-  padding: 6px;
+  padding: 8px;
   object-fit: cover;
   border-radius: 50%;
 }
